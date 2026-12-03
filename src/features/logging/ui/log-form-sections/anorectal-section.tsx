@@ -4,10 +4,13 @@ import {
   BLEEDING_AMOUNTS,
   BLEEDING_COLORS,
   BLEEDING_TIMINGS,
+  PROTRUSION_REDUCIBILITIES,
+  PROTRUSION_SIZES,
   SEVERITY_LEVELS,
   type AnorectalSymptoms,
   type BleedingFinding,
   type LogType,
+  type ProtrusionFinding,
   type Severity,
   type SeverityFinding,
 } from "@/shared/db";
@@ -198,6 +201,59 @@ function BleedingField({ logType, value, onChange }: BleedingFieldProps) {
   );
 }
 
+interface ProtrusionFieldProps {
+  value: ProtrusionFinding | undefined;
+  onChange: (value: ProtrusionFinding | undefined) => void;
+}
+
+function ProtrusionField({ value, onChange }: ProtrusionFieldProps) {
+  const t = useTranslations("logging.anorectal");
+  const update = (patch: Partial<ProtrusionFinding>) =>
+    onChange({ ...value, present: true, ...patch });
+
+  return (
+    <div className="space-y-3">
+      <YesNo
+        label={t("protrusion")}
+        present={value?.present}
+        onChange={(present) =>
+          onChange(present === undefined ? undefined : { present })
+        }
+      />
+      {value?.present && (
+        <>
+          <ChoiceRow
+            label={t("sizeLabel")}
+            options={PROTRUSION_SIZES.map((v) => ({
+              value: v,
+              label: t(`size.${v}`),
+            }))}
+            value={value.size}
+            onChange={(size) => update({ size })}
+          />
+          <ChoiceRow
+            label={t("reducibilityLabel")}
+            options={PROTRUSION_REDUCIBILITIES.map((v) => ({
+              value: v,
+              label: t(`reducibility.${v}`),
+            }))}
+            value={value.reducibility}
+            onChange={(reducibility) => update({ reducibility })}
+          />
+          {value.reducibility === "not_reducible" && (
+            <p
+              role="note"
+              className="rounded-xl bg-red-50 p-3 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300"
+            >
+              {t("advice.stuck")}
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 interface AnorectalSectionProps {
   logType: LogType;
   value: AnorectalSymptoms;
@@ -248,6 +304,11 @@ export function AnorectalSection({
             logType={logType}
             value={value.bleeding}
             onChange={(next) => setField("bleeding", next)}
+          />
+
+          <ProtrusionField
+            value={value.protrusion}
+            onChange={(next) => setField("protrusion", next)}
           />
 
           {logType === "bowel_movement" && (

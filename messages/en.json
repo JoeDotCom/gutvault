@@ -342,6 +342,19 @@
       "no": "No",
       "straining": "Straining",
       "bleeding": "Bleeding",
+      "protrusion": "Swelling / lump",
+      "sizeLabel": "Size",
+      "reducibilityLabel": "Does it go back in?",
+      "size": {
+        "small": "Small lump",
+        "grape": "Grape-sized",
+        "larger": "Larger"
+      },
+      "reducibility": {
+        "self": "Goes back on its own",
+        "manual": "Needs to be pushed in",
+        "not_reducible": "Doesn't go back"
+      },
       "amountLabel": "Amount",
       "colorLabel": "Color",
       "timingLabel": "When",
@@ -361,6 +374,7 @@
         "after": "After a bowel movement"
       },
       "advice": {
+        "stuck": "A lump that won't go back in, or that is very painful, should be checked by a doctor promptly.",
         "dark": "Darker blood is worth mentioning to your doctor.",
         "urgent": "Black or tarry stool, or heavy bleeding, can need prompt medical attention. Please contact a doctor."
       },

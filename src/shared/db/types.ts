@@ -73,8 +73,18 @@ export interface BleedingFinding {
   timing?: BleedingTiming;
 }
 
+export type ProtrusionSize = "small" | "grape" | "larger";
+export type ProtrusionReducibility = "self" | "manual" | "not_reducible";
+
+export interface ProtrusionFinding {
+  present: boolean;
+  size?: ProtrusionSize;
+  reducibility?: ProtrusionReducibility;
+}
+
 export interface AnorectalSymptoms {
   bleeding?: BleedingFinding;
+  protrusion?: ProtrusionFinding;
   itching?: SeverityFinding;
   straining?: SeverityFinding;
 }
@@ -92,6 +102,12 @@ export const BLEEDING_COLORS: BleedingColor[] = [
   "black_tarry",
 ];
 export const BLEEDING_TIMINGS: BleedingTiming[] = ["during", "after"];
+export const PROTRUSION_SIZES: ProtrusionSize[] = ["small", "grape", "larger"];
+export const PROTRUSION_REDUCIBILITIES: ProtrusionReducibility[] = [
+  "self",
+  "manual",
+  "not_reducible",
+];
 
 // Log entry type
 export type LogType = "bowel_movement" | "meal" | "symptom" | "medication";

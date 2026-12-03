@@ -18,6 +18,9 @@ export type {
   BleedingColor,
   BleedingTiming,
   BleedingFinding,
+  ProtrusionSize,
+  ProtrusionReducibility,
+  ProtrusionFinding,
 } from "./types";
 
 export {
@@ -29,6 +32,8 @@ export {
   BLEEDING_AMOUNTS,
   BLEEDING_COLORS,
   BLEEDING_TIMINGS,
+  PROTRUSION_SIZES,
+  PROTRUSION_REDUCIBILITIES,
 } from "./types";
 
 export {
