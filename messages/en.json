@@ -55,6 +55,20 @@
       "noLogs": "No logs yet",
       "startTracking": "Start tracking your symptoms"
     },
+    "anorectalTrends": {
+      "title": "Anorectal Trends",
+      "last30Days": "Last 30 days ({logged} days with logs)",
+      "daysWith": "Number of days each was logged as present.",
+      "bleeding": "Bleeding",
+      "protrusion": "Swelling / lump",
+      "straining": "Straining",
+      "weeklyTitle": "Days per week (last 8 weeks)",
+      "weekOf": "Week of {date}",
+      "patternsTitle": "Patterns",
+      "strainingPattern": "Bleeding was logged on {withCount} of {withDays} days with straining, compared with {otherCount} of {otherDays} other days.",
+      "hardStoolPattern": "Bleeding was logged on {withCount} of {withDays} days with hard stool (Bristol 1–2), compared with {otherCount} of {otherDays} other days.",
+      "caveat": "Based only on days you logged, so a small sample can mislead. A pattern is not proof of cause. Share the trend with your doctor rather than drawing conclusions from it."
+    },
     "correlations": {
       "title": "Correlation Analysis",
       "description": "Discover patterns between your foods and symptoms",

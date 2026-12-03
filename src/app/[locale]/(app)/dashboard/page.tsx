@@ -1,3 +1,4 @@
+import { AnorectalTrends } from "@/features/dashboard/ui/anorectal-trends";
 import { AtAGlance } from "@/features/dashboard/ui/at-a-glance";
 import { CorrelationAnalysis } from "@/features/dashboard/ui/correlation-analysis";
 import { PainChart } from "@/features/dashboard/ui/pain-chart";
@@ -43,6 +44,7 @@ export default async function DashboardPage() {
           </TabsContent>
 
           <TabsContent value="correlations" className="outline-none">
+            <AnorectalTrends />
             <CorrelationAnalysis />
           </TabsContent>
         </Tabs>
