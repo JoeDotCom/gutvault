@@ -1,0 +1,14 @@
+services:
+  gutvault:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: "https://gut.tog6.com"
+    image: gutvault:local
+    container_name: gutvault
+    restart: unless-stopped
+    ports:
+      - "3009:3000"
+    environment:
+      NEXT_PUBLIC_SITE_URL: "https://gut.tog6.com"
+      NODE_ENV: "production"
