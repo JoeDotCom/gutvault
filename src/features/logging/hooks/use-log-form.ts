@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import {
   addLog,
+  type AnorectalSymptoms,
   updateLog,
   type AnxietyMarker,
   type BristolType,
@@ -28,6 +29,7 @@ export function useLogForm({ initialLog, onSuccess }: UseLogFormProps) {
   const [stressLevel, setStressLevel] = useState<StressLevel>(5);
   const [symptoms, setSymptoms] = useState<Symptom[]>([]);
   const [anxietyMarkers, setAnxietyMarkers] = useState<AnxietyMarker[]>([]);
+  const [anorectal, setAnorectal] = useState<AnorectalSymptoms>({});
   const [foods, setFoods] = useState<string[]>([]);
   const [triggerFoods, setTriggerFoods] = useState<TriggerFood[]>([]);
   const [medication, setMedication] = useState("");
@@ -61,6 +63,7 @@ export function useLogForm({ initialLog, onSuccess }: UseLogFormProps) {
     setStressLevel(5);
     setSymptoms([]);
     setAnxietyMarkers([]);
+    setAnorectal({});
     setFoods([]);
     setTriggerFoods([]);
     setMedication("");
@@ -79,6 +82,7 @@ export function useLogForm({ initialLog, onSuccess }: UseLogFormProps) {
       setStressLevel(initialLog.stressLevel ?? 5);
       setSymptoms(initialLog.symptoms ?? []);
       setAnxietyMarkers(initialLog.anxietyMarkers ?? []);
+      setAnorectal(initialLog.anorectal ?? {});
       setFoods(initialLog.foods ?? []);
       setTriggerFoods(initialLog.triggerFoods ?? []);
       setMedication(initialLog.medication ?? "");
@@ -90,6 +94,14 @@ export function useLogForm({ initialLog, onSuccess }: UseLogFormProps) {
   }
 
   const handleSave = async () => {
+    // Straining only applies to bowel movements; drop stale values if the
+    // user switched log type after filling the section in.
+    const anorectalToSave: AnorectalSymptoms = { ...anorectal };
+    if (logType !== "bowel_movement") delete anorectalToSave.straining;
+    const hasAnorectalData =
+      (logType === "bowel_movement" || logType === "symptom") &&
+      Object.keys(anorectalToSave).length > 0;
+
     try {
       const logData: Partial<LogEntry> = {
         type: logType,
@@ -99,6 +111,7 @@ export function useLogForm({ initialLog, onSuccess }: UseLogFormProps) {
         stressLevel: stressLevel,
         symptoms: symptoms.length > 0 ? symptoms : undefined,
         anxietyMarkers: anxietyMarkers.length > 0 ? anxietyMarkers : undefined,
+        anorectal: hasAnorectalData ? anorectalToSave : undefined,
         foods:
           logType === "meal"
             ? foods.length > 0
@@ -144,6 +157,8 @@ export function useLogForm({ initialLog, onSuccess }: UseLogFormProps) {
     setSymptoms,
     anxietyMarkers,
     setAnxietyMarkers,
+    anorectal,
+    setAnorectal,
     foods,
     setFoods,
     triggerFoods,

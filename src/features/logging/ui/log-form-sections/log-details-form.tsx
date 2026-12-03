@@ -1,5 +1,6 @@
 import {
   ANXIETY_MARKER_LABELS,
+  type AnorectalSymptoms,
   SYMPTOM_LABELS,
   TRIGGER_FOOD_LABELS,
   type AnxietyMarker,
@@ -11,6 +12,7 @@ import {
   type TriggerFood,
 } from "@/shared/db";
 import { useTranslations } from "next-intl";
+import { AnorectalSection } from "./anorectal-section";
 import { BristolSelector } from "../bristol-selector";
 import { ChipSelector } from "../chip-selector";
 import { FodmapPicker } from "../fodmap-picker";
@@ -29,6 +31,8 @@ interface LogDetailsFormProps {
   setSymptoms: (value: Symptom[]) => void;
   anxietyMarkers: AnxietyMarker[];
   setAnxietyMarkers: (value: AnxietyMarker[]) => void;
+  anorectal: AnorectalSymptoms;
+  setAnorectal: (value: AnorectalSymptoms) => void;
   foods: string[];
   setFoods: (value: string[]) => void;
   triggerFoods: TriggerFood[];
@@ -53,6 +57,8 @@ export function LogDetailsForm({
   setSymptoms,
   anxietyMarkers,
   setAnxietyMarkers,
+  anorectal,
+  setAnorectal,
   foods,
   setFoods,
   triggerFoods,
@@ -117,6 +123,14 @@ export function LogDetailsForm({
         selected={anxietyMarkers}
         onChange={setAnxietyMarkers}
       />
+
+      {(logType === "bowel_movement" || logType === "symptom") && (
+        <AnorectalSection
+          logType={logType}
+          value={anorectal}
+          onChange={setAnorectal}
+        />
+      )}
 
       {logType === "meal" && (
         <div className="space-y-4">

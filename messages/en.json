@@ -335,6 +335,19 @@
       "processed_foods": "Processed",
       "medication": "Medication"
     },
+    "anorectal": {
+      "title": "Anorectal symptoms",
+      "hint": "Optional. Tap Yes or No; tap again to clear. Leave blank if you didn't check.",
+      "yes": "Yes",
+      "no": "No",
+      "straining": "Straining",
+      "itching": "Itching / irritation",
+      "severity": {
+        "mild": "Mild",
+        "moderate": "Moderate",
+        "severe": "Severe"
+      }
+    },
     "anxietyMarkers": {
       "calm": "Calm",
       "nervous": "Nervous",

@@ -11,6 +11,9 @@ export type {
   Symptom,
   AnxietyMarker,
   TriggerFood,
+  Severity,
+  SeverityFinding,
+  AnorectalSymptoms,
 } from "./types";
 
 export {
@@ -18,6 +21,7 @@ export {
   SYMPTOM_LABELS,
   ANXIETY_MARKER_LABELS,
   TRIGGER_FOOD_LABELS,
+  SEVERITY_LEVELS,
 } from "./types";
 
 export {

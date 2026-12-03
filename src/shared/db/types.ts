@@ -51,6 +51,23 @@ export type TriggerFood =
   | "processed_foods"
   | "medication";
 
+// Anorectal symptom tracking.
+// Every finding is tri-state: absent (undefined) = not recorded,
+// present: false = explicitly "no", present: true = "yes".
+export type Severity = "mild" | "moderate" | "severe";
+
+export interface SeverityFinding {
+  present: boolean;
+  severity?: Severity;
+}
+
+export interface AnorectalSymptoms {
+  itching?: SeverityFinding;
+  straining?: SeverityFinding;
+}
+
+export const SEVERITY_LEVELS: Severity[] = ["mild", "moderate", "severe"];
+
 // Log entry type
 export type LogType = "bowel_movement" | "meal" | "symptom" | "medication";
 
@@ -65,6 +82,7 @@ export interface LogEntry {
   stressLevel?: StressLevel;
   symptoms?: Symptom[];
   anxietyMarkers?: AnxietyMarker[];
+  anorectal?: AnorectalSymptoms;
 
   foods?: string[];
   triggerFoods?: TriggerFood[];
