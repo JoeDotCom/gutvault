@@ -14,6 +14,10 @@ export type {
   Severity,
   SeverityFinding,
   AnorectalSymptoms,
+  BleedingAmount,
+  BleedingColor,
+  BleedingTiming,
+  BleedingFinding,
 } from "./types";
 
 export {
@@ -22,6 +26,9 @@ export {
   ANXIETY_MARKER_LABELS,
   TRIGGER_FOOD_LABELS,
   SEVERITY_LEVELS,
+  BLEEDING_AMOUNTS,
+  BLEEDING_COLORS,
+  BLEEDING_TIMINGS,
 } from "./types";
 
 export {

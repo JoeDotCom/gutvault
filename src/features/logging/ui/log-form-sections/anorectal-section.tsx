@@ -1,8 +1,12 @@
 "use client";
 
 import {
+  BLEEDING_AMOUNTS,
+  BLEEDING_COLORS,
+  BLEEDING_TIMINGS,
   SEVERITY_LEVELS,
   type AnorectalSymptoms,
+  type BleedingFinding,
   type LogType,
   type Severity,
   type SeverityFinding,
@@ -18,74 +22,177 @@ const chipClass = (selected: boolean) =>
       : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
   }`;
 
+interface YesNoProps {
+  label: string;
+  present: boolean | undefined;
+  onChange: (present: boolean | undefined) => void;
+}
+
+/** Tri-state toggle: tap Yes/No to set, tap the active one again to clear. */
+function YesNo({ label, present, onChange }: YesNoProps) {
+  const t = useTranslations("logging.anorectal");
+  const toggle = (next: boolean) => onChange(present === next ? undefined : next);
+
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        {label}
+      </span>
+      <div className="flex gap-2" role="group" aria-label={label}>
+        <button
+          type="button"
+          aria-pressed={present === false}
+          onClick={() => toggle(false)}
+          className={chipClass(present === false)}
+        >
+          {t("no")}
+        </button>
+        <button
+          type="button"
+          aria-pressed={present === true}
+          onClick={() => toggle(true)}
+          className={chipClass(present === true)}
+        >
+          {t("yes")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+interface ChoiceRowProps<T extends string> {
+  label?: string;
+  options: { value: T; label: string }[];
+  value: T | undefined;
+  onChange: (value: T | undefined) => void;
+}
+
+/** Single-select chips; tapping the selected chip clears it. */
+function ChoiceRow<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: ChoiceRowProps<T>) {
+  return (
+    <div className="space-y-2 pl-1">
+      {label && <p className="text-xs text-slate-400">{label}</p>}
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={value === option.value}
+            onClick={() => onChange(value === option.value ? undefined : option.value)}
+            className={chipClass(value === option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 interface SeverityFieldProps {
   label: string;
   value: SeverityFinding | undefined;
   onChange: (value: SeverityFinding | undefined) => void;
 }
 
-/**
- * Tri-state finding: untouched (not recorded) -> No -> Yes (+ severity).
- * Tapping the active Yes/No chip again clears it back to "not recorded".
- */
 function SeverityField({ label, value, onChange }: SeverityFieldProps) {
   const t = useTranslations("logging.anorectal");
 
-  const setPresent = (present: boolean) => {
-    if (value?.present === present) {
-      onChange(undefined);
-    } else {
-      onChange(present ? { present: true } : { present: false });
-    }
-  };
+  return (
+    <div className="space-y-3">
+      <YesNo
+        label={label}
+        present={value?.present}
+        onChange={(present) =>
+          onChange(present === undefined ? undefined : { present })
+        }
+      />
+      {value?.present && (
+        <ChoiceRow<Severity>
+          options={SEVERITY_LEVELS.map((level) => ({
+            value: level,
+            label: t(`severity.${level}`),
+          }))}
+          value={value.severity}
+          onChange={(severity) => onChange({ present: true, severity })}
+        />
+      )}
+    </div>
+  );
+}
 
-  const setSeverity = (severity: Severity) => {
-    onChange({
-      present: true,
-      severity: value?.severity === severity ? undefined : severity,
-    });
-  };
+interface BleedingFieldProps {
+  logType: LogType;
+  value: BleedingFinding | undefined;
+  onChange: (value: BleedingFinding | undefined) => void;
+}
+
+function BleedingField({ logType, value, onChange }: BleedingFieldProps) {
+  const t = useTranslations("logging.anorectal");
+  const update = (patch: Partial<BleedingFinding>) =>
+    onChange({ ...value, present: true, ...patch });
+
+  const urgent = value?.color === "black_tarry" || value?.amount === "more";
+  const dark = value?.color === "dark_red";
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-          {label}
-        </span>
-        <div className="flex gap-2" role="group" aria-label={label}>
-          <button
-            type="button"
-            aria-pressed={value?.present === false}
-            onClick={() => setPresent(false)}
-            className={chipClass(value?.present === false)}
-          >
-            {t("no")}
-          </button>
-          <button
-            type="button"
-            aria-pressed={value?.present === true}
-            onClick={() => setPresent(true)}
-            className={chipClass(value?.present === true)}
-          >
-            {t("yes")}
-          </button>
-        </div>
-      </div>
-
+      <YesNo
+        label={t("bleeding")}
+        present={value?.present}
+        onChange={(present) =>
+          onChange(present === undefined ? undefined : { present })
+        }
+      />
       {value?.present && (
-        <div className="flex flex-wrap gap-2 pl-1">
-          {SEVERITY_LEVELS.map((level) => (
-            <button
-              key={level}
-              type="button"
-              aria-pressed={value.severity === level}
-              onClick={() => setSeverity(level)}
-              className={chipClass(value.severity === level)}
+        <>
+          <ChoiceRow
+            label={t("amountLabel")}
+            options={BLEEDING_AMOUNTS.map((v) => ({
+              value: v,
+              label: t(`amount.${v}`),
+            }))}
+            value={value.amount}
+            onChange={(amount) => update({ amount })}
+          />
+          <ChoiceRow
+            label={t("colorLabel")}
+            options={BLEEDING_COLORS.map((v) => ({
+              value: v,
+              label: t(`color.${v}`),
+            }))}
+            value={value.color}
+            onChange={(color) => update({ color })}
+          />
+          {logType === "bowel_movement" && (
+            <ChoiceRow
+              label={t("timingLabel")}
+              options={BLEEDING_TIMINGS.map((v) => ({
+                value: v,
+                label: t(`timing.${v}`),
+              }))}
+              value={value.timing}
+              onChange={(timing) => update({ timing })}
+            />
+          )}
+          {(urgent || dark) && (
+            <p
+              role="note"
+              className={`rounded-xl p-3 text-xs ${
+                urgent
+                  ? "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300"
+                  : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+              }`}
             >
-              {t(`severity.${level}`)}
-            </button>
-          ))}
-        </div>
+              {urgent ? t("advice.urgent") : t("advice.dark")}
+            </p>
+          )}
+        </>
       )}
     </div>
   );
@@ -136,6 +243,12 @@ export function AnorectalSection({
       {open && (
         <div className="space-y-5 px-4 pb-4">
           <p className="text-xs text-slate-400">{t("hint")}</p>
+
+          <BleedingField
+            logType={logType}
+            value={value.bleeding}
+            onChange={(next) => setField("bleeding", next)}
+          />
 
           {logType === "bowel_movement" && (
             <SeverityField

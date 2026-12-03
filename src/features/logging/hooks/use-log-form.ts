@@ -94,10 +94,18 @@ export function useLogForm({ initialLog, onSuccess }: UseLogFormProps) {
   }
 
   const handleSave = async () => {
-    // Straining only applies to bowel movements; drop stale values if the
+    // Straining and bleeding timing only apply to bowel movements; drop stale values if the
     // user switched log type after filling the section in.
     const anorectalToSave: AnorectalSymptoms = { ...anorectal };
-    if (logType !== "bowel_movement") delete anorectalToSave.straining;
+    if (logType !== "bowel_movement") {
+      delete anorectalToSave.straining;
+      if (anorectalToSave.bleeding) {
+        anorectalToSave.bleeding = {
+          ...anorectalToSave.bleeding,
+          timing: undefined,
+        };
+      }
+    }
     const hasAnorectalData =
       (logType === "bowel_movement" || logType === "symptom") &&
       Object.keys(anorectalToSave).length > 0;

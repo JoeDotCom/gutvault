@@ -61,12 +61,37 @@ export interface SeverityFinding {
   severity?: Severity;
 }
 
+export type BleedingAmount = "spotting" | "streaks" | "drops" | "more";
+export type BleedingColor = "bright_red" | "dark_red" | "black_tarry";
+// Only meaningful on bowel movement logs.
+export type BleedingTiming = "during" | "after";
+
+export interface BleedingFinding {
+  present: boolean;
+  amount?: BleedingAmount;
+  color?: BleedingColor;
+  timing?: BleedingTiming;
+}
+
 export interface AnorectalSymptoms {
+  bleeding?: BleedingFinding;
   itching?: SeverityFinding;
   straining?: SeverityFinding;
 }
 
 export const SEVERITY_LEVELS: Severity[] = ["mild", "moderate", "severe"];
+export const BLEEDING_AMOUNTS: BleedingAmount[] = [
+  "spotting",
+  "streaks",
+  "drops",
+  "more",
+];
+export const BLEEDING_COLORS: BleedingColor[] = [
+  "bright_red",
+  "dark_red",
+  "black_tarry",
+];
+export const BLEEDING_TIMINGS: BleedingTiming[] = ["during", "after"];
 
 // Log entry type
 export type LogType = "bowel_movement" | "meal" | "symptom" | "medication";

@@ -341,6 +341,29 @@
       "yes": "Yes",
       "no": "No",
       "straining": "Straining",
+      "bleeding": "Bleeding",
+      "amountLabel": "Amount",
+      "colorLabel": "Color",
+      "timingLabel": "When",
+      "amount": {
+        "spotting": "Spotting",
+        "streaks": "Streaks on paper",
+        "drops": "Drops in bowl",
+        "more": "More than that"
+      },
+      "color": {
+        "bright_red": "Bright red",
+        "dark_red": "Dark red",
+        "black_tarry": "Black / tarry"
+      },
+      "timing": {
+        "during": "During a bowel movement",
+        "after": "After a bowel movement"
+      },
+      "advice": {
+        "dark": "Darker blood is worth mentioning to your doctor.",
+        "urgent": "Black or tarry stool, or heavy bleeding, can need prompt medical attention. Please contact a doctor."
+      },
       "itching": "Itching / irritation",
       "severity": {
         "mild": "Mild",

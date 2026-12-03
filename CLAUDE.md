@@ -28,13 +28,13 @@ Next.js 16 App Router, React 19 with the React Compiler enabled (`next.config.ts
 
 **Feature-sliced layout** under `src/features/*` (`logging`, `history`, `dashboard`, `settings`, `flare`), with `src/shared` for cross-cutting code, `src/sections` for marketing, `src/widgets` for headers/footers. The README's mention of `src/app/api` is stale: there are no API routes, AI work uses **Server Actions** (`"use server"`) in `src/features/logging/actions/`.
 
-**Logging flow.** `useLogForm` (`features/logging/hooks/use-log-form.ts`) holds all form state and is hand-wired in several places per field: `useState`, `resetForm`, the edit-prefill block (`initialLog`), `handleSave`, the return object, and props threaded through `log-form-sections/log-details-form.tsx`. Adding a field means touching all of them. Display lives in `features/history/ui/log-item.tsx`; PDF export in `shared/lib/pdf-generator.ts`; correlations/stats in `features/dashboard` and `features/history/hooks`.
+**Logging flow.** `useLogForm` (`features/logging/hooks/use-log-form.ts`) holds all form state and is hand-wired in several places per field (anorectal symptoms are one nested `anorectal` object to avoid this): `useState`, `resetForm`, the edit-prefill block (`initialLog`), `handleSave`, the return object, and props threaded through `log-form-sections/log-details-form.tsx`. Adding a field means touching all of them. Display lives in `features/history/ui/log-item.tsx`; PDF export in `shared/lib/pdf-generator.ts`; correlations/stats in `features/dashboard` and `features/history/hooks`.
 
 **AI voice/food parsing.** `parse-voice-log.ts` and `analyze-food.ts` call OpenRouter through the Vercel AI SDK with a Zod schema (`logEntrySchema`) built from the same label maps in `types.ts`. Transcripts are sent to a third party. Each call is rate-limited per device ID via Upstash Redis (`logging/lib/rate-limit*.ts`).
 
 **App lock.** Optional PIN/WebAuthn lock: `shared/providers/lock-provider.tsx`, `shared/components/route-guard.tsx`, `shared/lib/auth.ts`.
 
-**i18n.** Locales `en` and `el`, `localePrefix: "always"`. Routing is in `src/i18n/routing.ts`; middleware is `src/proxy.ts`. `src/i18n/request.ts` loads only `messages/<locale>.json` with **no fallback**, so a key missing from `el.json` breaks the Greek UI. Add every new key to both files (or add a merge-with-English fallback in `request.ts`).
+**i18n.** Locales `en` and `el`, `localePrefix: "always"`. Routing is in `src/i18n/routing.ts`; middleware is `src/proxy.ts`. `src/i18n/request.ts` deep-merges `messages/en.json` under the active locale, so keys missing from `el.json` fall back to English. New strings only need to go in `en.json`.
 
 **PWA.** Service worker at `public/sw.js`, manifest at `public/site.webmanifest`.
 
