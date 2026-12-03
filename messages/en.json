@@ -55,6 +55,20 @@
       "noLogs": "No logs yet",
       "startTracking": "Start tracking your symptoms"
     },
+    "anorectalTrends": {
+      "title": "Anorectal Trends",
+      "last30Days": "Last 30 days ({logged} days with logs)",
+      "daysWith": "Number of days each was logged as present.",
+      "bleeding": "Bleeding",
+      "protrusion": "Swelling / lump",
+      "straining": "Straining",
+      "weeklyTitle": "Days per week (last 8 weeks)",
+      "weekOf": "Week of {date}",
+      "patternsTitle": "Patterns",
+      "strainingPattern": "Bleeding was logged on {withCount} of {withDays} days with straining, compared with {otherCount} of {otherDays} other days.",
+      "hardStoolPattern": "Bleeding was logged on {withCount} of {withDays} days with hard stool (Bristol 1–2), compared with {otherCount} of {otherDays} other days.",
+      "caveat": "Based only on days you logged, so a small sample can mislead. A pattern is not proof of cause. Share the trend with your doctor rather than drawing conclusions from it."
+    },
     "correlations": {
       "title": "Correlation Analysis",
       "description": "Discover patterns between your foods and symptoms",
@@ -335,6 +349,60 @@
       "processed_foods": "Processed",
       "medication": "Medication"
     },
+    "anorectal": {
+      "title": "Anorectal symptoms",
+      "hint": "Optional. Tap Yes or No; tap again to clear. Leave blank if you didn't check.",
+      "yes": "Yes",
+      "no": "No",
+      "straining": "Straining",
+      "bleeding": "Bleeding",
+      "protrusion": "Swelling / lump",
+      "sizeLabel": "Size",
+      "reducibilityLabel": "Does it go back in?",
+      "size": {
+        "small": "Small lump",
+        "grape": "Grape-sized",
+        "larger": "Larger"
+      },
+      "reducibility": {
+        "self": "Goes back on its own",
+        "manual": "Needs to be pushed in",
+        "not_reducible": "Doesn't go back"
+      },
+      "timingShort": {
+        "during": "During BM",
+        "after": "After BM"
+      },
+      "amountLabel": "Amount",
+      "colorLabel": "Color",
+      "timingLabel": "When",
+      "amount": {
+        "spotting": "Spotting",
+        "streaks": "Streaks on paper",
+        "drops": "Drops in bowl",
+        "more": "More than that"
+      },
+      "color": {
+        "bright_red": "Bright red",
+        "dark_red": "Dark red",
+        "black_tarry": "Black / tarry"
+      },
+      "timing": {
+        "during": "During a bowel movement",
+        "after": "After a bowel movement"
+      },
+      "advice": {
+        "stuck": "A lump that won't go back in, or that is very painful, should be checked by a doctor promptly.",
+        "dark": "Darker blood is worth mentioning to your doctor.",
+        "urgent": "Black or tarry stool, or heavy bleeding, can need prompt medical attention. Please contact a doctor."
+      },
+      "itching": "Itching / irritation",
+      "severity": {
+        "mild": "Mild",
+        "moderate": "Moderate",
+        "severe": "Severe"
+      }
+    },
     "anxietyMarkers": {
       "calm": "Calm",
       "nervous": "Nervous",
@@ -368,7 +436,15 @@
       "notesHidden": "-",
       "bristolTrendTitle": "Bristol Stool Scale Trend",
       "typeLabel": "Type {type}",
-      "topSymptomsTitle": "Top Symptoms Frequency"
+      "topSymptomsTitle": "Top Symptoms Frequency",
+      "anorectalTitle": "Anorectal Findings",
+      "anorectalHead": {
+        "finding": "Finding",
+        "days": "Days logged",
+        "last": "Most recent"
+      },
+      "anorectalDaysOf": "{days} of {total}",
+      "anorectalNote": "Self-reported. A day counts if at least one log that day recorded the finding; only days with at least one log are counted."
     },
     "manualDialog": {
       "newTitle": "New Log",

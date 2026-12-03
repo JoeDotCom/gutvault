@@ -10,6 +10,7 @@ import type { LogItemProps } from "../types";
 import { FODMAP_STATUS_COLORS } from "@/features/logging/lib/fodmap-data";
 import { useFoodStatus } from "@/features/logging/hooks/use-food-status";
 import { cn } from "@/shared/lib/utils";
+import { AnorectalChips } from "./anorectal-chips";
 
 type Translator = ReturnType<typeof useTranslations>;
 
@@ -132,6 +133,7 @@ export function LogItem({ log, onDelete, onEdit }: LogItemProps) {
           <FoodChips foods={log.foods} />
         )}
         {details && <LogDetails details={details} />}
+        {log.anorectal && <AnorectalChips data={log.anorectal} />}
       </div>
     </motion.div>
   );

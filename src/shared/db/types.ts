@@ -51,6 +51,64 @@ export type TriggerFood =
   | "processed_foods"
   | "medication";
 
+// Anorectal symptom tracking.
+// Every finding is tri-state: absent (undefined) = not recorded,
+// present: false = explicitly "no", present: true = "yes".
+export type Severity = "mild" | "moderate" | "severe";
+
+export interface SeverityFinding {
+  present: boolean;
+  severity?: Severity;
+}
+
+export type BleedingAmount = "spotting" | "streaks" | "drops" | "more";
+export type BleedingColor = "bright_red" | "dark_red" | "black_tarry";
+// Only meaningful on bowel movement logs.
+export type BleedingTiming = "during" | "after";
+
+export interface BleedingFinding {
+  present: boolean;
+  amount?: BleedingAmount;
+  color?: BleedingColor;
+  timing?: BleedingTiming;
+}
+
+export type ProtrusionSize = "small" | "grape" | "larger";
+export type ProtrusionReducibility = "self" | "manual" | "not_reducible";
+
+export interface ProtrusionFinding {
+  present: boolean;
+  size?: ProtrusionSize;
+  reducibility?: ProtrusionReducibility;
+}
+
+export interface AnorectalSymptoms {
+  bleeding?: BleedingFinding;
+  protrusion?: ProtrusionFinding;
+  itching?: SeverityFinding;
+  straining?: SeverityFinding;
+}
+
+export const SEVERITY_LEVELS: Severity[] = ["mild", "moderate", "severe"];
+export const BLEEDING_AMOUNTS: BleedingAmount[] = [
+  "spotting",
+  "streaks",
+  "drops",
+  "more",
+];
+export const BLEEDING_COLORS: BleedingColor[] = [
+  "bright_red",
+  "dark_red",
+  "black_tarry",
+];
+export const BLEEDING_TIMINGS: BleedingTiming[] = ["during", "after"];
+export const PROTRUSION_SIZES: ProtrusionSize[] = ["small", "grape", "larger"];
+export const PROTRUSION_REDUCIBILITIES: ProtrusionReducibility[] = [
+  "self",
+  "manual",
+  "not_reducible",
+];
+
 // Log entry type
 export type LogType = "bowel_movement" | "meal" | "symptom" | "medication";
 
@@ -65,6 +123,7 @@ export interface LogEntry {
   stressLevel?: StressLevel;
   symptoms?: Symptom[];
   anxietyMarkers?: AnxietyMarker[];
+  anorectal?: AnorectalSymptoms;
 
   foods?: string[];
   triggerFoods?: TriggerFood[];
