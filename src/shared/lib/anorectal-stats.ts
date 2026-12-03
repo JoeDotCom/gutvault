@@ -131,3 +131,32 @@ export function bleedingAssociation(
     otherWithOutcome: other.filter((d) => d.bleeding).length,
   };
 }
+
+export interface FindingSummary {
+  days: number;
+  lastDate: string | null; // yyyy-MM-dd of the most recent day with the finding
+}
+
+export interface PeriodSummary {
+  loggedDays: number;
+  bleeding: FindingSummary;
+  protrusion: FindingSummary;
+  straining: FindingSummary;
+}
+
+/** Whole-period counts plus most recent date for each finding (for reports). */
+export function summarizePeriod(days: DayFlags[]): PeriodSummary {
+  const of = (key: "bleeding" | "protrusion" | "straining"): FindingSummary => {
+    const hits = days.filter((d) => d[key]);
+    return {
+      days: hits.length,
+      lastDate: hits.length > 0 ? hits[hits.length - 1].date : null,
+    };
+  };
+  return {
+    loggedDays: days.length,
+    bleeding: of("bleeding"),
+    protrusion: of("protrusion"),
+    straining: of("straining"),
+  };
+}

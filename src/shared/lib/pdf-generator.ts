@@ -2,7 +2,12 @@ import jsPDF from "jspdf";
 import autoTable, { type UserOptions } from "jspdf-autotable";
 import { format } from "date-fns";
 import { el, enUS } from "date-fns/locale";
-import type { LogEntry } from "@/shared/db/types";
+import type { AnorectalSymptoms, LogEntry } from "@/shared/db/types";
+import {
+  buildDays,
+  hasAnorectalData,
+  summarizePeriod,
+} from "@/shared/lib/anorectal-stats";
 
 declare module "jspdf" {
   interface jsPDF {
@@ -97,6 +102,73 @@ export async function generatePDF(
     string,
     string | undefined
   >;
+
+  // The PDF reads the locale file directly (no merged fallback), so look up
+  // anorectal strings in the active locale first, then English.
+  const enMessages = (await import("../../../messages/en.json")).default;
+  const lookup = (root: unknown, path: string): string | undefined => {
+    let node: unknown = root;
+    for (const key of path.split(".")) {
+      if (typeof node !== "object" || node === null) return undefined;
+      node = (node as Record<string, unknown>)[key];
+    }
+    return typeof node === "string" ? node : undefined;
+  };
+  const trAnorectal = (path: string) =>
+    lookup(
+      (messages.logging as Record<string, unknown> | undefined)?.anorectal,
+      path,
+    ) ??
+    lookup(enMessages.logging.anorectal, path) ??
+    path;
+  const trPdf = (path: string) =>
+    lookup(messages.logging?.pdf, path) ??
+    lookup(enMessages.logging.pdf, path) ??
+    path;
+
+  const anorectalLines = (a: AnorectalSymptoms | undefined): string[] => {
+    if (!a) return [];
+    const no = trAnorectal("no");
+    const lines: string[] = [];
+    const line = (label: string, parts: (string | undefined)[]) =>
+      `${label}: ${parts.filter(Boolean).join(", ")}`;
+
+    if (a.bleeding) {
+      lines.push(
+        a.bleeding.present
+          ? line(trAnorectal("bleeding"), [
+              a.bleeding.amount && trAnorectal(`amount.${a.bleeding.amount}`),
+              a.bleeding.color && trAnorectal(`color.${a.bleeding.color}`),
+              a.bleeding.timing &&
+                trAnorectal(`timingShort.${a.bleeding.timing}`),
+            ]).replace(/: $/, `: ${trAnorectal("yes")}`)
+          : `${trAnorectal("bleeding")}: ${no}`,
+      );
+    }
+    if (a.protrusion) {
+      lines.push(
+        a.protrusion.present
+          ? line(trAnorectal("protrusion"), [
+              a.protrusion.size && trAnorectal(`size.${a.protrusion.size}`),
+              a.protrusion.reducibility &&
+                trAnorectal(`reducibility.${a.protrusion.reducibility}`),
+            ]).replace(/: $/, `: ${trAnorectal("yes")}`)
+          : `${trAnorectal("protrusion")}: ${no}`,
+      );
+    }
+    for (const key of ["straining", "itching"] as const) {
+      const f = a[key];
+      if (!f) continue;
+      lines.push(
+        f.present
+          ? line(trAnorectal(key), [
+              f.severity && trAnorectal(`severity.${f.severity}`),
+            ]).replace(/: $/, `: ${trAnorectal("yes")}`)
+          : `${trAnorectal(key)}: ${no}`,
+      );
+    }
+    return lines;
+  };
 
   const labels: PdfLabels = {
     exportTitle: pdfMessages.exportTitle ?? "GutVault Export",
@@ -220,13 +292,70 @@ export async function generatePDF(
     startY += 10;
   }
 
+  // Anorectal summary (only when there is something to summarize)
+  if (hasAnorectalData(filteredLogs)) {
+    const period = summarizePeriod(buildDays(filteredLogs));
+
+    doc.setFontSize(14);
+    doc.setTextColor(40, 40, 40);
+    doc.text(trPdf("anorectalTitle"), 14, startY + 6);
+
+    const daysOf = (n: number) =>
+      trPdf("anorectalDaysOf")
+        .replace("{days}", String(n))
+        .replace("{total}", String(period.loggedDays));
+    const lastOf = (d: string | null) =>
+      d ? format(new Date(`${d}T12:00:00`), "PPP", { locale: dfLocale }) : "-";
+
+    autoTable(doc, {
+      startY: startY + 10,
+      head: [
+        [
+          trPdf("anorectalHead.finding"),
+          trPdf("anorectalHead.days"),
+          trPdf("anorectalHead.last"),
+        ],
+      ],
+      body: [
+        [
+          trAnorectal("bleeding"),
+          daysOf(period.bleeding.days),
+          lastOf(period.bleeding.lastDate),
+        ],
+        [
+          trAnorectal("protrusion"),
+          daysOf(period.protrusion.days),
+          lastOf(period.protrusion.lastDate),
+        ],
+        [
+          trAnorectal("straining"),
+          daysOf(period.straining.days),
+          lastOf(period.straining.lastDate),
+        ],
+      ],
+      theme: "grid",
+      headStyles: { fillColor: [16, 185, 129], fontStyle: "normal" },
+      styles: { fontSize: 9, font: "Roboto" },
+      tableWidth: 130,
+    });
+
+    doc.setFontSize(8);
+    doc.setTextColor(120, 120, 120);
+    const noteLines = doc.splitTextToSize(trPdf("anorectalNote"), 180);
+    doc.text(noteLines, 14, doc.lastAutoTable.finalY + 5);
+    startY = doc.lastAutoTable.finalY + 5 + noteLines.length * 4 + 6;
+  }
+
   // Table Data Preparation
   const tableData = filteredLogs.map((log) => {
     const date = format(new Date(log.timestamp), "yyyy-MM-dd HH:mm");
 
     let details = "";
     if (log.type === "bowel_movement") {
-      details = labels.bowelDetails(log.bristolType);
+      details = [
+        labels.bowelDetails(log.bristolType),
+        ...anorectalLines(log.anorectal),
+      ].join("\n");
     } else if (log.type === "meal") {
       const parts = [];
       if (log.foods && log.foods.length > 0) {
@@ -258,6 +387,7 @@ export async function generatePDF(
           .join(", ");
         parts.push(`${labels.anxietyLabel}: ${anxietyLabels}`);
       }
+      parts.push(...anorectalLines(log.anorectal));
       details = parts.length > 0 ? parts.join("\n") : labels.symptomNoDetails;
     }
 
@@ -281,6 +411,8 @@ export async function generatePDF(
     head: [labels.tableHead],
     body: tableData,
     theme: "striped",
+    // Rows now carry several lines; never split one across two pages.
+    rowPageBreak: "avoid",
     headStyles: {
       fillColor: [16, 185, 129], // Emerald-500 equivalent
       fontStyle: "normal",
@@ -292,7 +424,7 @@ export async function generatePDF(
     columnStyles: {
       0: { cellWidth: 30 }, // Date
       1: { cellWidth: 25 }, // Type
-      2: { cellWidth: 50 }, // Details
+      2: { cellWidth: 62 }, // Details
       3: { cellWidth: 25 }, // Levels (Pain/Stress)
       4: { cellWidth: "auto" }, // Notes
     },

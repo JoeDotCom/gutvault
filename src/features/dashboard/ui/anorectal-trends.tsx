@@ -22,7 +22,7 @@ import {
   hasAnorectalData,
   summarizeWindow,
   weeklyTrend,
-} from "../lib/anorectal-stats";
+} from "@/shared/lib/anorectal-stats";
 
 const COLORS = {
   bleeding: "#ef4444",

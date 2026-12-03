@@ -436,7 +436,15 @@
       "notesHidden": "-",
       "bristolTrendTitle": "Bristol Stool Scale Trend",
       "typeLabel": "Type {type}",
-      "topSymptomsTitle": "Top Symptoms Frequency"
+      "topSymptomsTitle": "Top Symptoms Frequency",
+      "anorectalTitle": "Anorectal Findings",
+      "anorectalHead": {
+        "finding": "Finding",
+        "days": "Days logged",
+        "last": "Most recent"
+      },
+      "anorectalDaysOf": "{days} of {total}",
+      "anorectalNote": "Self-reported. A day counts if at least one log that day recorded the finding; only days with at least one log are counted."
     },
     "manualDialog": {
       "newTitle": "New Log",
