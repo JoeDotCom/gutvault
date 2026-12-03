@@ -355,6 +355,10 @@
         "manual": "Needs to be pushed in",
         "not_reducible": "Doesn't go back"
       },
+      "timingShort": {
+        "during": "During BM",
+        "after": "After BM"
+      },
       "amountLabel": "Amount",
       "colorLabel": "Color",
       "timingLabel": "When",
